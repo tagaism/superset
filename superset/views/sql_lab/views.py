@@ -152,8 +152,27 @@ class TabStateView(BaseSupersetView):
         if owner_id != get_user_id():
             return Response(status=403)
 
+        allowed_put_fields = {
+            "active",
+            "autorun",
+            "catalog",
+            "database_id",
+            "hide_left_bar",
+            "label",
+            "latest_query_id",
+            "query_limit",
+            "saved_query_id",
+            "schema",
+            "sql",
+            "template_params",
+            "extra_json",
+        }
+
         try:
-            fields = {k: json.loads(v) for k, v in request.form.to_dict().items()}
+            raw = {k: json.loads(v) for k, v in request.form.to_dict().items()}
+            fields = {k: v for k, v in raw.items() if k in allowed_put_fields}
+            if not fields:
+                return json_error_response("No valid fields to update", 400)
             db.session.query(TabState).filter_by(id=tab_state_id).update(fields)
             db.session.commit()
             return json_success(json.dumps(tab_state_id))
