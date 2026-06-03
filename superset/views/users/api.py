@@ -14,6 +14,7 @@
 # KIND, either express or implied.  See the License for the
 # specific language governing permissions and limitations
 # under the License.
+import logging
 from datetime import datetime
 from typing import Any, Dict
 
@@ -32,6 +33,8 @@ from superset.utils.slack import get_user_avatar, SlackClientError
 from superset.views.base_api import BaseSupersetApi, requires_json, statsd_metrics
 from superset.views.users.schemas import CurrentUserPutSchema, UserResponseSchema
 from superset.views.utils import bootstrap_user_data
+
+logger = logging.getLogger(__name__)
 
 user_response_schema = UserResponseSchema()
 
@@ -223,7 +226,12 @@ class UserRestApi(BaseSupersetApi):
                 # Fetching the avatar url from slack
                 avatar_url = get_user_avatar(user.email)
             except SlackClientError:
-                return self.response_404()
+                logger.warning(
+                    "Failed to fetch avatar from Slack for user %s",
+                    user_id,
+                    exc_info=True,
+                )
+                return self.response(204)
 
             UserDAO.set_avatar_url(user, avatar_url)
 

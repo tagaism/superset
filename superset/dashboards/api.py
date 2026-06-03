@@ -1705,13 +1705,11 @@ class DashboardRestApi(CustomTagsOptimizationMixin, BaseSupersetModelRestApi):
         except ScreenshotImageNotAvailableException:
             return self.response_404()
         except Exception as ex:  # pylint: disable=broad-except
-            logger.warning(
-                "Error retrieving thumbnail for dashboard %s: %s",
+            logger.exception(
+                "Unexpected error retrieving thumbnail for dashboard %s",
                 str(dashboard.id),
-                str(ex),
-                exc_info=True,
             )
-            return self.response_404()
+            return self.response_500(str(ex))
         return Response(
             FileWrapper(image),
             mimetype="image/png",

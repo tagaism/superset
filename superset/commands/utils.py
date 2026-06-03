@@ -16,6 +16,7 @@
 # under the License.
 from __future__ import annotations
 
+import logging
 from collections import Counter
 from typing import Any, Optional, TYPE_CHECKING
 
@@ -36,6 +37,8 @@ from superset.daos.tag import TagDAO
 from superset.tags.models import ObjectType, Tag, TagType
 from superset.utils import json
 from superset.utils.core import DatasourceType, get_user_id
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from superset.connectors.sqla.models import BaseDatasource
@@ -223,6 +226,11 @@ def update_chart_config_dataset(
 
             config["query_context"] = json.dumps(query_context)
         except json.JSONDecodeError:
+            logger.warning(
+                "Failed to decode query_context JSON during dataset update; "
+                "clearing query_context",
+                exc_info=True,
+            )
             config["query_context"] = None
 
     return config
