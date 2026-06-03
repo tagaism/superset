@@ -224,7 +224,7 @@ class Dashboard(CoreDashboard, AuditMixinNullable, ImportExportMixin):
         # self.url embeds the user-controlled slug; escape it before it is
         # marked safe via Markup (mirrors SqlaTable.link).
         url = escape(self.url)
-        return Markup(f'<a href="{url}">{title}</a>')
+        return Markup(f'<a href="{url}">{title}</a>')  # noqa: S704
 
     @property
     def digest(self) -> str | None:
